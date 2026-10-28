@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { StyleSheet, View, Text, Pressable, Modal} from "react-native";
-import { Radius, Spacing, Typography } from "../../theme";
+import { Colors, Radius, Spacing, Typography } from "../../theme";
 
 type SelectProps<T> = {
     label: string;
@@ -29,7 +29,6 @@ export default function Select<T>({label, value, options, getLabel, onChange, pl
 
             <Modal
                 visible={visible}
-                transparent
                 animationType="fade"
                 onRequestClose={() => setVisible(false)}
             >
@@ -58,7 +57,7 @@ export default function Select<T>({label, value, options, getLabel, onChange, pl
                                     setVisible(false);
                                 }}
                             >
-                                <Text>{value === undefined ? placeholder : getLabel(option)}</Text>
+                                <Text>{getLabel(option)}</Text>
                             </Pressable>
                         ))}
                     </View>
@@ -82,12 +81,16 @@ const styles = StyleSheet.create({
     overlay: {
         flex: 1,
         justifyContent: "center",
-        padding: Spacing.md,
+        padding: Spacing.lg,
+        backgroundColor: "rgba(0, 0, 0, 0.4)",
     },
     dropdown: {
         borderWidth: 1,
+        borderColor: Colors.border,
         borderRadius: Radius.md,
         padding: Spacing.sm,
+        backgroundColor: "#fff",
+        elevation: 5,
     },
     option: {
         padding: Spacing.md,
