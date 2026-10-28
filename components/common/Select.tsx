@@ -4,13 +4,17 @@ import { Radius, Spacing, Typography } from "../../theme";
 
 type SelectProps<T> = {
     label: string;
-    value: T;
+    value: T | undefined;
     options: T[];
     getLabel: (value: T) => string;
     onChange: (value: T) => void;
+    placeholder?: string;
+    allowEmpty?: boolean;
+    emptyLabel?: string;
+    onClear?: () => void;
 };
 
-export default function Select<T>({label, value, options, getLabel, onChange}: SelectProps<T>) {
+export default function Select<T>({label, value, options, getLabel, onChange, placeholder = "Bitte auswählen", allowEmpty = false, emptyLabel = "Keine Auswahl", onClear}: SelectProps<T>) {
     const [visible, setVisible] = useState(false);
 
     return (
@@ -20,11 +24,12 @@ export default function Select<T>({label, value, options, getLabel, onChange}: S
                 style={styles.input}
                 onPress={() => setVisible(true)}
             >
-                <Text>{getLabel(value)}</Text>
+                <Text>{value === undefined ? placeholder : getLabel(value)}</Text>
             </Pressable>
 
             <Modal
                 visible={visible}
+                transparent
                 animationType="fade"
                 onRequestClose={() => setVisible(false)}
             >
@@ -33,16 +38,27 @@ export default function Select<T>({label, value, options, getLabel, onChange}: S
                     onPress={() => setVisible(false)}
                 >
                     <View style={styles.dropdown}>
-                        {options.map((option) => (
+                        {allowEmpty && (
                             <Pressable
-                                key={getLabel(option)}
+                                style={styles.option}
+                                onPress={() => {
+                                    onClear?.();
+                                    setVisible(false);
+                                }}
+                            >
+                                <Text>{emptyLabel}</Text>
+                            </Pressable>
+                        )}
+                        {options.map((option, index) => (
+                            <Pressable
+                                key={`${getLabel(option)}-${index}`}
                                 style={styles.option}
                                 onPress={() => {
                                     onChange(option);
                                     setVisible(false);
                                 }}
                             >
-                                <Text>{getLabel(option)}</Text>
+                                <Text>{value === undefined ? placeholder : getLabel(option)}</Text>
                             </Pressable>
                         ))}
                     </View>
