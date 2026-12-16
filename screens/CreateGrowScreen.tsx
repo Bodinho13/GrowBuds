@@ -24,7 +24,7 @@ import { GrowGroup } from "../types/GrowGroup";
 
 type Props = NativeStackScreenProps<GrowStackParamList, "CreateGrow">;
 
-export default function CreateGrowScreen({ navigation }: Props) {
+export default function CreateGrowScreen({ route, navigation }: Props) {
     const { plantService, growService } = useServices();
 
     const [plants, setPlants] = useState<Plant[]>([]);
@@ -36,7 +36,7 @@ export default function CreateGrowScreen({ navigation }: Props) {
     const [medium, setMedium] = useState(GrowMedium.Coco);
     const [location, setLocation] = useState("");
 
-    const {growGroups, loading: groupsLoading} = useGrowGroups();
+    const {growGroups} = useGrowGroups();
     const [selectedGroup, setSelectedGroup] = useState<GrowGroup | undefined>();
 
     useEffect(() => {
@@ -49,6 +49,14 @@ export default function CreateGrowScreen({ navigation }: Props) {
         }
         loadPlants();
     }, [plantService]);
+
+    useEffect(() => {
+        const groupId = route.params?.growGroupId;
+        if(!groupId) return;
+        const group = growGroups.find((item) => item.id === groupId && !item.isArchived);
+        if(group)
+            setSelectedGroup(group);
+    }, [route.params?.growGroupId, growGroups])
 
     async function handleCreate() {
         if (!selPlant || !name.trim()) return;
@@ -92,9 +100,7 @@ export default function CreateGrowScreen({ navigation }: Props) {
                         options={plants}
                         getLabel={(plant) => plant.name}
                         onChange={setSelPlant}
-                        placeholder="Keine Gruppe ausgewählt"
-                        allowEmpty
-                        emptyLabel="Keine Gruppe"
+                        placeholder="Keine Pflanze ausgewählt"
                     />
                 ) : (
                     <Text>

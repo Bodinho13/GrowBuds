@@ -5,7 +5,7 @@ import { useGrows } from "../hooks/useGrows";
 import { EmptyState, LoadingView, Section } from "../components/common";
 import { useCallback, useEffect, useState } from "react";
 import { GrowGroup } from "../types/GrowGroup";
-import { ScrollView, View, Text, StyleSheet } from "react-native";
+import { ScrollView, View, Text, StyleSheet, Pressable } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import { Colors, Radius, Spacing, Typography } from "../theme";
 import GrowCard from "../components/GrowCard";
@@ -72,6 +72,13 @@ export default function GrowGroupDetailScreen({route, navigation}: Props){
                 </Text>
             </View>
 
+            <Pressable
+                style={styles.addButton}
+                onPress={() => navigation.navigate("CreateGrow", {growGroupId})}
+            >
+                <Text style={styles.addButtonText}>+ Grow hinzufügen</Text>
+            </Pressable>
+
             <Section title="Zugehörige Grows">
                 {groupGrows.length === 0 ? (
                     <Text style={styles.emptyText}>
@@ -125,5 +132,17 @@ const styles = StyleSheet.create({
     emptyText: {
         fontSize: Typography.body,
         color: Colors.textSecondary,
+    },
+    addButton: {
+        backgroundColor: Colors.primary,
+        padding: Spacing.md,
+        borderRadius: Radius.md,
+        alignItems: "center",
+        marginBottom: Spacing.lg,
+    },
+    addButtonText: {
+        color: Colors.surface,
+        fontSize: Typography.body,
+        fontWeight: "bold",
     },
 });
