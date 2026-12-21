@@ -1,16 +1,20 @@
 import { useState } from "react";
 import { StyleSheet, View, Text, Pressable, Modal} from "react-native";
-import { Radius, Spacing, Typography } from "../../theme";
+import { Colors, Radius, Spacing, Typography } from "../../theme";
 
 type SelectProps<T> = {
     label: string;
-    value: T;
+    value: T | undefined;
     options: T[];
     getLabel: (value: T) => string;
     onChange: (value: T) => void;
+    placeholder?: string;
+    allowEmpty?: boolean;
+    emptyLabel?: string;
+    onClear?: () => void;
 };
 
-export default function Select<T>({label, value, options, getLabel, onChange}: SelectProps<T>) {
+export default function Select<T>({label, value, options, getLabel, onChange, placeholder = "Bitte auswählen", allowEmpty = false, emptyLabel = "Keine Auswahl", onClear}: SelectProps<T>) {
     const [visible, setVisible] = useState(false);
 
     return (
@@ -20,7 +24,7 @@ export default function Select<T>({label, value, options, getLabel, onChange}: S
                 style={styles.input}
                 onPress={() => setVisible(true)}
             >
-                <Text>{getLabel(value)}</Text>
+                <Text>{value === undefined ? placeholder : getLabel(value)}</Text>
             </Pressable>
 
             <Modal
@@ -33,9 +37,20 @@ export default function Select<T>({label, value, options, getLabel, onChange}: S
                     onPress={() => setVisible(false)}
                 >
                     <View style={styles.dropdown}>
-                        {options.map((option) => (
+                        {allowEmpty && (
                             <Pressable
-                                key={getLabel(option)}
+                                style={styles.option}
+                                onPress={() => {
+                                    onClear?.();
+                                    setVisible(false);
+                                }}
+                            >
+                                <Text>{emptyLabel}</Text>
+                            </Pressable>
+                        )}
+                        {options.map((option, index) => (
+                            <Pressable
+                                key={`${getLabel(option)}-${index}`}
                                 style={styles.option}
                                 onPress={() => {
                                     onChange(option);
@@ -66,12 +81,16 @@ const styles = StyleSheet.create({
     overlay: {
         flex: 1,
         justifyContent: "center",
-        padding: Spacing.md,
+        padding: Spacing.lg,
+        backgroundColor: "rgba(0, 0, 0, 0.4)",
     },
     dropdown: {
         borderWidth: 1,
+        borderColor: Colors.border,
         borderRadius: Radius.md,
         padding: Spacing.sm,
+        backgroundColor: "#fff",
+        elevation: 5,
     },
     option: {
         padding: Spacing.md,

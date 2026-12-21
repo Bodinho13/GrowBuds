@@ -24,13 +24,14 @@ export type GrowStackParamList = {
         growId: string;
         plantName: string;
     };
-    CreateGrow: undefined;
+    CreateGrow: {growGroupId?: string} | undefined;
     EditGrow: {
         growId:string;
         plantName: string;
     };
 
     CreateGrowGroup: undefined;
+    EditGrowGroup: {growGroupId: string};
     GrowGroupDetail: {
         growGroupId: string;
     };

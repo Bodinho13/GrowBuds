@@ -8,6 +8,7 @@ import CreateGrowScreen from "../screens/CreateGrowScreen";
 import EditGrowScreen from "../screens/EditGrowScreen";
 import CreateGrowGroupScreen from "../screens/CreateGrowGroupScreen";
 import GrowGroupDetailScreen from "../screens/GrowGroupDetailScreen";
+import EditGrowGroupScreen from "../screens/EditGrowGroupScreen";
 
 const Stack = createNativeStackNavigator<GrowStackParamList>();
 
@@ -42,6 +43,12 @@ export default function GrowsStack() {
                 name="CreateGrowGroup"
                 component={CreateGrowGroupScreen}
                 options={{ title: "Neue Grow-Gruppe" }}
+            />
+
+            <Stack.Screen
+                name="EditGrowGroup"
+                component={EditGrowGroupScreen}
+                options={{ title: "Grow-Gruppe bearbeiten" }}
             />
 
             <Stack.Screen

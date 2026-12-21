@@ -19,10 +19,12 @@ import { GrowStage } from "../types/GrowStage";
 import { GrowMedium } from "../types/GrowMedium";
 import { Colors, Radius, Spacing, Typography } from "../theme";
 import Select from "../components/common/Select";
+import { useGrowGroups } from "../hooks/useGrowGroups";
+import { GrowGroup } from "../types/GrowGroup";
 
 type Props = NativeStackScreenProps<GrowStackParamList, "CreateGrow">;
 
-export default function CreateGrowScreen({ navigation }: Props) {
+export default function CreateGrowScreen({ route, navigation }: Props) {
     const { plantService, growService } = useServices();
 
     const [plants, setPlants] = useState<Plant[]>([]);
@@ -34,6 +36,9 @@ export default function CreateGrowScreen({ navigation }: Props) {
     const [medium, setMedium] = useState(GrowMedium.Coco);
     const [location, setLocation] = useState("");
 
+    const {growGroups} = useGrowGroups();
+    const [selectedGroup, setSelectedGroup] = useState<GrowGroup | undefined>();
+
     useEffect(() => {
         async function loadPlants() {
             const result = await plantService.getAll();
@@ -44,6 +49,14 @@ export default function CreateGrowScreen({ navigation }: Props) {
         }
         loadPlants();
     }, [plantService]);
+
+    useEffect(() => {
+        const groupId = route.params?.growGroupId;
+        if(!groupId) return;
+        const group = growGroups.find((item) => item.id === groupId && !item.isArchived);
+        if(group)
+            setSelectedGroup(group);
+    }, [route.params?.growGroupId, growGroups])
 
     async function handleCreate() {
         if (!selPlant || !name.trim()) return;
@@ -59,6 +72,7 @@ export default function CreateGrowScreen({ navigation }: Props) {
 
         await growService.create({
             plantId: selPlant.id,
+            growGroupId: selectedGroup?.id,
             name: name.trim(),
             startDate,
             amount: parsedAmount,
@@ -86,6 +100,7 @@ export default function CreateGrowScreen({ navigation }: Props) {
                         options={plants}
                         getLabel={(plant) => plant.name}
                         onChange={setSelPlant}
+                        placeholder="Keine Pflanze ausgewählt"
                     />
                 ) : (
                     <Text>
@@ -93,6 +108,18 @@ export default function CreateGrowScreen({ navigation }: Props) {
                         anlegen.
                     </Text>
                 )}
+
+                <Select
+                    label="Grow-Gruppe (optional)"
+                    value={selectedGroup}
+                    options={growGroups.filter((group) => !group.isArchived)}
+                    getLabel={(group) => group.name}
+                    onChange={setSelectedGroup}
+                    placeholder="Keine Gruppe ausgewählt"
+                    allowEmpty
+                    emptyLabel="Keine Gruppe"
+                    onClear={() => setSelectedGroup(undefined)}
+                />
 
                 <Text style={styles.label}>Name</Text>
                 <TextInput
