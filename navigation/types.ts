@@ -31,6 +31,7 @@ export type GrowStackParamList = {
     };
 
     CreateGrowGroup: undefined;
+    EditGrowGroup: {growGroupId: string};
     GrowGroupDetail: {
         growGroupId: string;
     };

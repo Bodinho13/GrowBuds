@@ -109,6 +109,15 @@ export default function GrowGroupDetailScreen({route, navigation}: Props){
             </View>
 
             <Pressable
+                style={styles.editButton}
+                onPress={() => navigation.navigate("EditGrowGroup", {growGroupId})}
+            >
+                <Text style={styles.editButtonText}>
+                    Gruppe bearbeiten
+                </Text>
+            </Pressable>
+
+            <Pressable
                 style={styles.addButton}
                 onPress={() => navigation.navigate("CreateGrow", {growGroupId})}
             >
@@ -227,12 +236,27 @@ const styles = StyleSheet.create({
         fontSize: Typography.body,
         color: Colors.textSecondary,
     },
+    editButton: {
+        backgroundColor: Colors.surface,
+        borderWidth: 1,
+        borderColor: Colors.primary,
+        padding: Spacing.md,
+        borderRadius: Radius.md,
+        alignItems: "center",
+        marginTop: Spacing.sm,
+        marginBottom: Spacing.md,
+    },
+    editButtonText: {
+        color: Colors.primary,
+        fontSize: Typography.body,
+        fontWeight: "bold",
+    },
     addButton: {
         backgroundColor: Colors.primary,
         padding: Spacing.md,
         borderRadius: Radius.md,
         alignItems: "center",
-        marginBottom: Spacing.lg,
+        marginBottom: Spacing.md,
     },
     addButtonText: {
         color: Colors.surface,
