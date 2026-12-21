@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import Swipeable from "react-native-gesture-handler/ReanimatedSwipeable";
 import { Grow } from "../types/Grow";
 import { Colors, Radius, Spacing, Typography } from "../theme";
 
@@ -6,11 +7,21 @@ type Props = {
     grow: Grow;
     plantName?: string;
     onPress: () => void;
+    onRemove?: () => void;
+    removeLabel?: string;
 };
 
-export default function GrowCard({ grow, plantName, onPress }: Props) {
+export default function GrowCard({ grow, plantName, onPress, onRemove, removeLabel = "Aus Gruppe entfernen" }: Props) {
+    const renderRightActions = () => (
+        <Pressable
+            style={styles.removeButton}
+            onPress={onRemove}
+        >
+            <Text style={styles.removeButtonText}>{removeLabel}</Text>
+        </Pressable>
+    );
 
-    return (
+    const card = (
         <Pressable onPress={onPress}>
             <View style={styles.card}>
                 <View style={styles.header}>
@@ -28,6 +39,18 @@ export default function GrowCard({ grow, plantName, onPress }: Props) {
                 <Text style={styles.info}>Phase: {grow.stage}</Text>
             </View>
         </Pressable>
+    );
+
+    if(!onRemove)
+        return card;
+
+    return (
+        <Swipeable
+            renderRightActions={renderRightActions}
+            overshootRight={false}        
+        >
+            {card}
+        </Swipeable>
     );
 }
 
@@ -78,5 +101,19 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "space-between",
+    },
+    removeButton: {
+        backgroundColor: Colors.error,
+        justifyContent: "center",
+        alignItems: "center",
+        paddingHorizontal: Spacing.md,
+        marginBottom: Spacing.sm,
+        borderRadius: Radius.md,
+    },
+    removeButtonText: {
+        color: Colors.surface,
+        fontSize: Typography.caption,
+        fontWeight: "bold",
+        textAlign: "center",
     },
 });

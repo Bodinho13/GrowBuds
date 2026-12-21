@@ -89,6 +89,18 @@ export default function GrowGroupDetailScreen({route, navigation}: Props){
         }
     };
 
+    const handleRemoveGrow = async (growId: string) => {
+        try {
+            await growService.update(growId, {
+                growGroupId: undefined,
+            });
+
+            await refresh();
+        } catch (error) {
+            console.error("Error removing grow from group:", error);
+        }
+    };
+
     if(groupLoading || growsLoading)
         return <LoadingView/>;
 
@@ -198,7 +210,8 @@ export default function GrowGroupDetailScreen({route, navigation}: Props){
                                     growId: grow.id,
                                     plantName: plantNames[grow.plantId] ?? "Unbekannte Pflanze",
                                 })
-                            }}        
+                            }}
+                            onRemove={() => handleRemoveGrow(grow.id)}
                         />
                     ))
                 )}
